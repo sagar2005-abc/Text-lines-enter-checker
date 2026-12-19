@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Colour Mixer Pro Studio</title>
+
+  <style>
+    /* Reset & Base (100% Offline) */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; -webkit-text-size-adjust: 100%; }
+    body {
+      background: radial-gradient(circle at 50% 0%, #241b35 0%, #0d0f14 55%);
+      color: #f8fafc;
+      min-height: 100vh;
+      padding-bottom: 3rem;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background: #a855f7; color: #fff; }
+    button, input, select { font-family: inherit; color: inherit; background: transparent; border: none; outline: none; }
+    button { cursor: pointer; }
+    select option { background: #0f172a; color: #ffffff; }
+    svg { display: block; flex-shrink: 0; }
+
+    /* Hide number input arrows */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+
+    /* Custom sleek color picker */
+    input[type="color"] { -webkit-appearance: none; border: none; padding: 0; cursor: pointer; }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type="color"]::-webkit-color-swatch { border: 2px solid rgba(255,255,255,0.2); border-radius: 0.75rem; }
+
+    /* Glass panel & Preview transition */
+    .glass {
+      background: rgba(26, 29, 39, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .swatch-preview { transition: background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease; }
+
+    /* Animations */
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    .animate-pulse { animation: pulse 2s cubic-bezier(0.4,0,0.6,1) infinite; }
+
+    /* Utility Classes (Offline replacement for Tailwind) */
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .flex-col { flex-direction: column; }
+    .flex-1 { flex: 1 1 0%; }
+    .flex-wrap { flex-wrap: wrap; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .items-end { align-items: flex-end; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .col-span-6 { grid-column: span 6 / span 6; }
+
+    .gap-0\.5 { gap: 0.125rem; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+
+    .space-y-2 > * + * { margin-top: 0.5rem; }
+    .space-y-2\.5 > * + * { margin-top: 0.625rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+    .space-y-4 > * + * { margin-top: 1rem; }
+
+    .relative { position: relative; }
+    .fixed { position: fixed; }
+    .bottom-6 { bottom: 1.5rem; }
+    .left-1\/2 { left: 50%; }
+    .-translate-x-1\/2 { transform: translateX(-50%); }
+    .translate-y-4 { transform: translate(-50%, 1rem); }
+    .translate-y-0 { transform: translate(-50%, 0); }
+    .z-10 { z-index: 10; }
+    .z-50 { z-index: 50; }
+    .pointer-events-none { pointer-events: none; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; }
+    .select-none { user-select: none; -webkit-user-select: none; }
+
+    .w-full { width: 100%; }
+    .w-2\.5 { width: 0.625rem; }
+    .w-4 { width: 1rem; }
+    .w-7 { width: 1.75rem; }
+    .w-8 { width: 2rem; }
+    .w-9 { width: 2.25rem; }
+    .w-10 { width: 2.5rem; }
+    .w-12 { width: 3rem; }
+    .w-16 { width: 4rem; }
+    .w-\[74px\] { width: 74px; }
+    .min-w-0 { min-width: 0; }
+    .max-w-lg { max-width: 32rem; }
+    .h-1\.5 { height: 0.375rem; }
+    .h-2\.5 { height: 0.625rem; }
+    .h-3 { height: 0.75rem; }
+    .h-4 { height: 1rem; }
+    .h-7 { height: 1.75rem; }
+    .h-9 { height: 2.25rem; }
+    .h-10 { height: 2.5rem; }
+    .h-11 { height: 2.75rem; }
+    .h-12 { height: 3rem; }
+    .h-full { height: 100%; }
+    .min-h-\[150px\] { min-height: 150px; }
+
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-6 { margin-top: 1.5rem; }
+    .mb-1\.5 { margin-bottom: 0.375rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-3 { margin-bottom: 0.75rem; }
+    .mb-5 { margin-bottom: 1.25rem; }
+    .mb-6 { margin-bottom: 1.5rem; }
+
+    .p-0\.5 { padding: 0.125rem; }
+    .p-1\.5 { padding: 0.375rem; }
+    .p-2 { padding: 0.5rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-6 { padding: 1.5rem; }
+    .px-0\.5 { padding-left: 0.125rem; padding-right: 0.125rem; }
+    .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pt-5 { padding-top: 1.25rem; }
+    .pb-1 { padding-bottom: 0.25rem; }
+
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .text-\[11px\] { font-size: 11px; line-height: 1rem; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    .text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .uppercase { text-transform: uppercase; }
+    .tracking-tight { letter-spacing: -0.025em; }
+    .tracking-wider { letter-spacing: 0.05em; }
+
+    .rounded-md { border-radius: 0.375rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-3xl { border-radius: 1.5rem; }
+    .rounded-full { border-radius: 9999px; }
+
+    .border { border: 1px solid; }
+    .border-2 { border: 2px solid; }
+    .border-dashed { border-style: dashed; }
+    .border-white\/5 { border-color: rgba(255,255,255,0.05); }
+    .border-white\/10 { border-color: rgba(255,255,255,0.1); }
+    .border-white\/15 { border-color: rgba(255,255,255,0.15); }
+    .border-white\/25 { border-color: rgba(255,255,255,0.25); }
+    .border-purple-500\/60 { border-color: rgba(168,85,247,0.6); }
+
+    .bg-transparent { background-color: transparent; }
+    .bg-white\/5 { background-color: rgba(255,255,255,0.05); }
+    .bg-white\/10 { background-color: rgba(255,255,255,0.1); }
+    .bg-black\/20 { background-color: rgba(0,0,0,0.2); }
+    .bg-slate-800 { background-color: #1e293b; }
+    .bg-slate-800\/90 { background-color: rgba(30,41,59,0.9); }
+    .bg-slate-900\/60 { background-color: rgba(15,23,42,0.6); }
+    .bg-slate-900\/70 { background-color: rgba(15,23,42,0.7); }
+    .bg-slate-900\/90 { background-color: rgba(15,23,42,0.9); }
+    .bg-slate-900\/95 { background-color: rgba(15,23,42,0.95); }
+    .bg-purple-600 { background-color: #9333ea; }
+    .bg-purple-500\/15 { background-color: rgba(168,85,247,0.15); }
+    .bg-purple-600\/25 { background-color: rgba(147,51,234,0.25); }
+    .bg-emerald-600 { background-color: #059669; }
+    .bg-emerald-500\/15 { background-color: rgba(16,185,129,0.15); }
+    .bg-rose-500\/15 { background-color: rgba(244,63,94,0.15); }
+
+    .bg-gradient-to-tr { background-image: linear-gradient(to top right, #a855f7, #f472b6); }
+    .bg-gradient-to-r-title { background-image: linear-gradient(to right, #ffffff, #f3e8ff, #d8b4fe); }
+    .bg-gradient-to-r-btn { background-image: linear-gradient(to right, #10b981, #14b8a6); }
+    .bg-clip-text { -webkit-background-clip: text; background-clip: text; }
+    .text-transparent { color: transparent; }
+
+    .text-white { color: #ffffff; }
+    .text-slate-200 { color: #e2e8f0; }
+    .text-slate-300 { color: #cbd5e1; }
+    .text-slate-400 { color: #94a3b8; }
+    .text-slate-950 { color: #020617; }
+    .text-purple-200 { color: #e9d5ff; }
+    .text-purple-300 { color: #d8b4fe; }
+    .text-purple-400 { color: #c084fc; }
+    .text-emerald-300 { color: #6ee7b7; }
+    .text-emerald-400 { color: #34d399; }
+    .text-pink-400 { color: #f472b6; }
+    .text-rose-400 { color: #fb7185; }
+
+    .opacity-0 { opacity: 0; }
+    .opacity-80 { opacity: 0.8; }
+    .opacity-85 { opacity: 0.85; }
+    .opacity-100 { opacity: 1; }
+
+    .backdrop-blur-sm { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+    .backdrop-blur-md { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .shadow-md { box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0,0,0,0.35); }
+    .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); }
+
+    .transition { transition: all 0.15s ease; }
+    .transition-all { transition: all 0.2s ease; }
+    .duration-200 { transition-duration: 200ms; }
+    .duration-300 { transition-duration: 300ms; }
+
+    .hover\:text-white:hover { color: #fff; }
+    .hover\:text-purple-300:hover { color: #d8b4fe; }
+    .hover\:text-emerald-300:hover { color: #6ee7b7; }
+    .hover\:bg-black\/30:hover { background-color: rgba(0,0,0,0.3); }
+    .hover\:bg-white\/10:hover { background-color: rgba(255,255,255,0.1); }
+    .hover\:bg-white\/15:hover { background-color: rgba(255,255,255,0.15); }
+    .hover\:bg-white\/20:hover { background-color: rgba(255,255,255,0.2); }
+    .hover\:bg-purple-500\/10:hover { background-color: rgba(168,85,247,0.1); }
+    .hover\:bg-purple-600\/40:hover { background-color: rgba(147,51,234,0.4); }
+    .hover\:bg-emerald-500:hover { background-color: #10b981; }
+    .hover\:bg-rose-500\/30:hover { background-color: rgba(244,63,94,0.3); }
+    .hover\:border-purple-400:hover { border-color: #c084fc; }
+    .focus\:border-purple-400:focus { border-color: #c084fc; }
+    .focus\:border-emerald-400:focus { border-color: #34d399; }
+    .active\:scale-95:active { transform: scale(0.95); }
+    .active\:scale-\[0\.98\]:active { transform: scale(0.98); }
+
+    @media (min-width: 640px) {
+      .sm\:px-4 { padding-left: 1rem; padding-right: 1rem; }
+      .sm\:pt-8 { padding-top: 2rem; }
+      .sm\:text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+      .sm\:text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+      .sm\:text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Notification (Replaces alert) -->
+  <div id="toast" class="fixed bottom-6 left-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-4">
+    <div class="bg-slate-900/95 border border-white/15 text-white px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2 text-sm font-medium backdrop-blur-md">
+      <span id="toastIcon" class="flex items-center text-emerald-400">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.1 14.3-4.2-4.2 1.4-1.4 2.8 2.8 6-6 1.4 1.4-7.4 7.4z"/></svg>
+      </span>
+      <span id="toastMsg">Copied!</span>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="w-full max-w-lg mx-auto px-2 sm:px-4 pt-5 sm:pt-8">
+
+    <!-- Header -->
+    <header class="text-center mb-6">
+      <div class="inline-flex items-center justify-center gap-2.5 bg-white/5 border border-white/10 rounded-full px-4 py-1.5 mb-3">
+        <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr animate-pulse"></span>
+        <span class="text-xs font-semibold tracking-wider uppercase text-purple-300">Studio Edition</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r-title bg-clip-text text-transparent">
+        Colour Mixer Pro
+      </h1>
+      <p class="text-sm text-slate-400 mt-1">Mix pigments live or reverse-engineer any shade</p>
+    </header>
+
+    <!-- Tab Switcher -->
+    <div class="glass p-1.5 rounded-2xl flex gap-1 mb-5 shadow-lg">
+      <button id="tabBtnManual" onclick="switchTab('manual')"
+        class="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition-all duration-200 bg-purple-600 text-white shadow-md">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/></svg>
+        <span>Manual Mix</span>
+      </button>
+      <button id="tabBtnRecipe" onclick="switchTab('recipe')"
+        class="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-400 hover:text-white">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></svg>
+        <span>Get Recipe</span>
+      </button>
+    </div>
+
+    <!-- ==========================================
+         TOOL 1: MANUAL MIX
+    =========================================== -->
+    <section id="panelManual" class="space-y-4">
+
+      <!-- Result Hero Swatch -->
+      <div id="manualResultCard" class="swatch-preview relative rounded-3xl p-6 min-h-[150px] flex flex-col justify-between shadow-2xl border border-white/15 overflow-hidden" style="background-color: #FF8080;">
+        <div class="flex items-start justify-between gap-2 relative z-10">
+          <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-black/20 backdrop-blur-sm">
+            Final Mix
+          </span>
+          <button onclick="copyHex(currentManualHex)" class="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-black/20 hover:bg-black/30 active:scale-95 transition backdrop-blur-sm">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            Copy
+          </button>
+        </div>
+        <div class="relative z-10 mt-6 flex items-end justify-between gap-2">
+          <div>
+            <div id="manualHexText" class="text-3xl sm:text-4xl font-extrabold tracking-tight">#FF8080</div>
+            <div id="manualRgbText" class="text-xs font-semibold opacity-85 mt-0.5">RGB(255, 128, 128)</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[11px] font-semibold uppercase tracking-wider opacity-80">Total Qty</div>
+            <div id="manualTotalText" class="text-lg sm:text-xl font-extrabold">200 ML</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ratio Visual Bar -->
+      <div class="glass rounded-2xl p-3">
+        <div class="flex justify-between items-center text-[11px] font-semibold text-slate-400 mb-2 px-0.5">
+          <span>MIX PROPORTION</span>
+          <span id="manualCountLabel">2 Colours</span>
+        </div>
+        <div id="manualRatioBar" class="w-full h-3 rounded-full overflow-hidden flex bg-slate-800"></div>
+      </div>
+
+      <!-- Color Ingredients List -->
+      <div class="space-y-3 pt-2">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+            <svg width="18" height="18" class="text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+            Ingredients
+          </h2>
+          <button onclick="resetManual()" class="text-xs font-medium text-slate-400 hover:text-white flex items-center gap-1 transition">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            Reset
+          </button>
+        </div>
+
+        <div class="glass rounded-2xl p-3 space-y-2">
+                    <div class="flex items-center justify-between px-0.5">
+            <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider">Paste Recipe - Yaha Dalke Load Karo</label>
+            <button onclick="clearPasteBox('pasteManual')" class="text-[11px] font-bold text-white px-2 py-0.5 rounded-full shrink-0 active:scale-95 transition" style="background:#E11D48">✕ Clear</button>
+          </div>
+          <textarea id="pasteManual" rows="2" placeholder="(#000000: 353 ML) + (#0000FF: 55 ML) + (#00FF00: 45 ML) + (#FF0000: 42 ML) + (#FFFFFF: 5 ML) = #181A1F, 500 ML" class="w-full border border-white/15 focus:border-purple-400 rounded-xl px-3 py-2 text-xs font-mono outline-none resize-none" style="background:#5B6472;color:#FFFFFF;"></textarea>
+          <button onclick="loadPastedRecipe('pasteManual','manual')" class="w-full h-10 rounded-xl bg-purple-600 font-bold text-sm active:scale-[0.98] transition">Load Paste Kiya Hua Recipe</button>
+        </div>
+        <div id="colorList" class="space-y-3"></div>
+
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button onclick="addColor()" class="h-12 rounded-xl border-2 border-dashed border-purple-500/60 hover:border-purple-400 hover:bg-purple-500/10 text-purple-300 font-bold text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Add Color
+          </button>
+          <button onclick="addRandomColor()" class="h-12 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 font-semibold text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.98]">
+            <svg width="16" height="16" class="text-pink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg>
+            Random Mix
+          </button>
+        </div>
+      </div>
+
+      <!-- Breakdown Summary -->
+      <div class="pt-2 space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-sm font-bold text-slate-200">Detailed Summary</h3>
+          <button onclick="copyManualSummary()" class="text-xs font-semibold text-purple-400 hover:text-purple-300 flex items-center gap-1">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+            Copy All
+          </button>
+        </div>
+        <div id="manualOut" class="space-y-2"></div>
+      </div>
+
+    </section>
+
+    <!-- ==========================================
+         TOOL 2: KONSA COLOUR CHAHIYE? (RECIPE)
+    =========================================== -->
+    <section id="panelRecipe" class="space-y-4 hidden">
+
+      <!-- Result Hero Swatch -->
+      <div id="recipeResultCard" class="swatch-preview relative rounded-3xl p-6 min-h-[150px] flex flex-col justify-between shadow-2xl border border-white/15" style="background-color: #9C9C97;">
+        <div class="flex items-start justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-black/20 backdrop-blur-sm">
+            Target Shade
+          </span>
+          <button onclick="copyHex(currentRecipeHex)" class="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-black/20 hover:bg-black/30 active:scale-95 transition backdrop-blur-sm">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            Copy
+          </button>
+        </div>
+        <div class="mt-6 flex items-end justify-between gap-2">
+          <div>
+            <div id="recipeHexText" class="text-3xl sm:text-4xl font-extrabold tracking-tight">#9C9C97</div>
+            <div id="recipeRgbText" class="text-xs font-semibold opacity-85 mt-0.5">RGB(156, 156, 151)</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[11px] font-semibold uppercase tracking-wider opacity-80">Batch Size</div>
+            <div id="recipeTotalText" class="text-lg sm:text-xl font-extrabold">500 ML</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inputs Section (Open Layout) -->
+      <div class="space-y-4 pt-1">
+        <div class="grid grid-cols-12 gap-2 items-end w-full">
+          <div class="col-span-6">
+            <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 px-0.5">Color Code</label>
+            <div class="flex gap-1.5 w-full">
+              <input type="color" id="targetPicker" value="#9C9C97"
+                class="w-10 h-11 rounded-xl shrink-0 bg-transparent"
+                oninput="onTargetPickerChange(this.value)">
+              <input id="targetHex" value="#9C9C97" maxlength="7"
+                class="flex-1 min-w-0 h-11 bg-slate-900/90 border border-white/15 focus:border-emerald-400 rounded-xl px-2 text-center font-extrabold text-sm uppercase tracking-wider outline-none transition"
+                oninput="onTargetHexInput(this.value)">
+            </div>
+          </div>
+
+          <div class="col-span-6">
+            <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 px-0.5">Quantity</label>
+            <div class="flex gap-1.5 w-full">
+              <input id="targetQty" type="number" value="500" min="1"
+                class="flex-1 min-w-0 h-11 bg-slate-900/90 border border-white/15 focus:border-emerald-400 rounded-xl px-2 text-center font-extrabold text-sm outline-none transition"
+                oninput="calcRecipe()">
+              <select id="targetUnit" onchange="calcRecipe()"
+                class="w-16 shrink-0 h-11 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs text-center outline-none cursor-pointer transition">
+                <option value="ml">ML</option>
+                <option value="ltr">LTR</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Presets + Random -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 px-0.5">
+          <button onclick="randomTargetColor()" title="Random Shade"
+            class="h-7 px-2.5 shrink-0 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 flex items-center gap-1 text-[11px] font-bold text-emerald-400 active:scale-95 transition">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg>
+            Random
+          </button>
+          <span class="text-[11px] text-slate-400 font-medium shrink-0">Presets:</span>
+          <button onclick="setTargetPreset('#E11D48')" class="w-7 h-7 rounded-full border border-white/25 shrink-0" style="background:#E11D48" title="Crimson"></button>
+          <button onclick="setTargetPreset('#F59E0B')" class="w-7 h-7 rounded-full border border-white/25 shrink-0" style="background:#F59E0B" title="Amber"></button>
+          <button onclick="setTargetPreset('#10B981')" class="w-7 h-7 rounded-full border border-white/25 shrink-0" style="background:#10B981" title="Emerald"></button>
+          <button onclick="setTargetPreset('#3B82F6')" class="w-7 h-7 rounded-full border border-white/25 shrink-0" style="background:#3B82F6" title="Royal Blue"></button>
+          <button onclick="setTargetPreset('#8B5CF6')" class="w-7 h-7 rounded-full border border-white/25 shrink-0" style="background:#8B5CF6" title="Violet"></button>
+          <button onclick="setTargetPreset('#9C9C97')" class="w-7 h-7 rounded-full border border-white/25 shrink-0" style="background:#9C9C97" title="Warm Grey"></button>
+          <button onclick="setTargetPreset('#FDE68A')" class="w-7 h-7 rounded-full border border-white/25 shrink-0" style="background:#FDE68A" title="Pastel Cream"></button>
+        </div>
+        <button id="exactBtn" onclick="toggleExact()" class="w-full h-11 rounded-xl border-2 border-dashed border-white/20 bg-white/5 text-slate-300 font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
+          <span id="exactDot" class="w-2.5 h-2.5 rounded-full" style="background:#64748b"></span>
+          <span id="exactLabel">Exact 100% : OFF - Normal Recipe</span>
+        </button>
+        <button onclick="calcRecipe(); showToast('Recipe updated!')"
+          class="w-full h-12 rounded-xl bg-gradient-to-r-btn text-slate-950 font-extrabold text-base shadow-lg flex items-center justify-center gap-2 active:scale-[0.98] transition">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/></svg>
+          Recipe Banao
+        </button>
+      </div>
+
+      <!-- Recipe Output (Open Layout) -->
+      <div class="pt-2 space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+                    <h3 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+            <svg width="18" height="18" class="text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg>
+            Mixing Formula
+          </h3>
+        </div>
+         <div class="flex gap-2">
+          <button onclick="nextRecipe()" class="flex-1 h-11 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition">
+            Next Recipe ➜ <span id="recipePageLabel" class="text-emerald-400 text-xs">1 / 1</span>
+          </button>
+        </div>
+          <div class="glass rounded-2xl p-3 space-y-2">
+                    <div class="flex items-center justify-between px-0.5">
+            <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider">Paste Recipe - Yaha Dalke Load Karo</label>
+            <button onclick="clearPasteBox('pasteRecipe')" class="text-[11px] font-bold text-white px-2 py-0.5 rounded-full shrink-0 active:scale-95 transition" style="background:#E11D48">✕ Clear</button>
+          </div>
+          <textarea id="pasteRecipe" rows="2" placeholder="#181A1F :- (#000000: 353 ML) + (#0000FF: 55 ML) + (#00FF00: 45 ML) + (#FF0000: 42 ML) + (#FFFFFF: 5 ML) = #181A1F, 500 ML" class="w-full border border-white/15 focus:border-emerald-400 rounded-xl px-3 py-2 text-xs font-mono outline-none resize-none" style="background:#5B6472;color:#FFFFFF;"></textarea>
+          <button onclick="loadPastedRecipe('pasteRecipe','recipe')" class="w-full h-10 rounded-xl bg-emerald-600 font-bold text-sm active:scale-[0.98] transition">Load Paste Kiya Hua Recipe</button>
+          <button id="copyBtn" onclick="copyRecipeSummary()" class="w-full h-11 rounded-xl bg-emerald-600 font-bold text-sm active:scale-[0.98] transition">Copy Recipe</button>
+        </div>
+        <div id="recipeOut" class="space-y-2.5"></div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <script>
+    // --- State ---
+    let colors = [
+      { hex: '#FF0000', qty: 100, unit: 'ml' },
+      { hex: '#FFFFFF', qty: 100, unit: 'ml' }
+    ];
+    let currentManualHex = '#FF8080';
+    let currentRecipeHex = '#9C9C97';
+    let lastRecipeList = [];
+    let toastTimer = null;
+    let exactMode = false;
+        let recipeAlternatives = [];
+    let recipeIndex = 0;
+    function nextRecipe(){
+      if(recipeAlternatives.length <= 1) return showToast('Aur recipe nahi hai', true);
+      recipeIndex = (recipeIndex + 1) % recipeAlternatives.length;
+      lastRecipeList = recipeAlternatives[recipeIndex];
+      renderRecipeList();
+      showToast('Recipe ' + (recipeIndex+1) + ' / ' + recipeAlternatives.length);
+    }
+      function renderRecipeList(){
+      const qty = Math.max(1, Number(document.getElementById('targetQty').value) || 500);
+      const unit = document.getElementById('targetUnit').value;
+      const totalMl = unit === 'ltr' ? qty * 1000 : qty;
+      // FIX: Next dabane pe upar wala colour bhi Actual Mix se update karo
+      const _mix = mixRGB(lastRecipeList.map(v => ({ rgb: v.rgb || toRgb(v.color), ml: v.ml })));
+      const _actualHex = toHex(_mix[0], _mix[1], _mix[2]);
+      const _card = document.getElementById('recipeResultCard');
+      _card.style.backgroundColor = _actualHex;
+      _card.style.color = getContrastColor(_actualHex);
+      document.getElementById('recipeHexText').textContent = _actualHex;
+      currentRecipeHex = _actualHex;
+      document.getElementById('recipeRgbText').textContent = `RGB(${Math.round(_mix[0])}, ${Math.round(_mix[1])}, ${Math.round(_mix[2])})`;
+      document.getElementById('recipePageLabel').textContent = (recipeIndex+1) + ' / ' + recipeAlternatives.length;
+      const out = document.getElementById('recipeOut');
+      out.innerHTML = lastRecipeList.map(v => {
+        const pct = (v.ml / totalMl) * 100;
+        const showQty = v.ml >= 1000 ? `${(v.ml / 1000).toFixed(3)} LTR` : `${v.ml.toFixed(0)} ML`;
+        return `
+          <div class="bg-slate-900/60 border border-white/5 p-3 rounded-2xl space-y-2">
+            <div class="flex items-center justify-between text-sm gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-4 h-4 rounded-full border border-white/25 shrink-0" style="background-color:${v.color}"></span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-bold text-slate-200">${v.name}</span>
+                    <button onclick="copyHex('${v.color}')" title="Copy ${v.color}" class="text-[11px] font-mono font-bold text-slate-300 bg-white/10 hover:bg-white/20 px-1.5 py-0.5 rounded-md active:scale-95 transition">${v.color}</button>
+                  </div>
+                </div>
+                <span class="text-xs font-semibold text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded-full shrink-0">${pct.toFixed(1)}%</span>
+              </div>
+              <span class="font-extrabold text-emerald-400 shrink-0">${showQty}</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <div class="h-full rounded-full" style="width:${pct}%; background-color:${v.color}"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+      
+    function toggleExact(){
+      exactMode = !exactMode;
+      document.getElementById('exactDot').style.background = exactMode ? '#10b981' : '#64748b';
+      document.getElementById('exactLabel').textContent = exactMode ? 'Exact 100% : ON - Premium Exact' : 'Exact 100% : OFF - Normal Recipe';
+      document.getElementById('exactBtn').style.borderColor = exactMode ? '#10b981' : 'rgba(255,255,255,0.2)';
+      calcRecipe();
+      showToast(exactMode ? 'Exact 100% ON' : 'Normal Mode ON');
+    }
+
+    const SVG_CHECK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.1 14.3-4.2-4.2 1.4-1.4 2.8 2.8 6-6 1.4 1.4-7.4 7.4z"/></svg>';
+    const SVG_WARN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>';
+    const SVG_TRASH = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>';
+
+    // --- UI Helpers ---
+    function switchTab(tab) {
+      const isManual = tab === 'manual';
+      document.getElementById('panelManual').classList.toggle('hidden', !isManual);
+      document.getElementById('panelRecipe').classList.toggle('hidden', isManual);
+
+      const btnM = document.getElementById('tabBtnManual');
+      const btnR = document.getElementById('tabBtnRecipe');
+
+      if (isManual) {
+        btnM.className = 'flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition-all duration-200 bg-purple-600 text-white shadow-md';
+        btnR.className = 'flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-400 hover:text-white';
+      } else {
+        btnR.className = 'flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition-all duration-200 bg-emerald-600 text-white shadow-md';
+        btnM.className = 'flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition-all duration-200 text-slate-400 hover:text-white';
+      }
+    }
+
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toast');
+      const msg = document.getElementById('toastMsg');
+      const icon = document.getElementById('toastIcon');
+
+      msg.textContent = message;
+      icon.className = isError ? 'flex items-center text-rose-400' : 'flex items-center text-emerald-400';
+      icon.innerHTML = isError ? SVG_WARN : SVG_CHECK;
+
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    // Safe clipboard copy for iframe environments
+    function copyText(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || 'Copied!');
+      } catch (e) {
+        showToast('Copy failed', true);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function clearPasteBox(id) {
+      const box = document.getElementById(id);
+      if (!box) return;
+      box.value = '';
+      box.focus();
+      showToast('Paste box saaf ho gaya!');
+    }
+
+    function copyHex(hex) {
+      copyText(hex, `Copied ${hex}`);
+    }
+
+    // --- Color Math ---
+    function toRgb(hex) {
+      return [
+        parseInt(hex.substr(1, 2), 16),
+        parseInt(hex.substr(3, 2), 16),
+        parseInt(hex.substr(5, 2), 16)
+      ];
+    }
+
+    function toHex(r, g, b) {
+      const f = v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0');
+      return ('#' + f(r) + f(g) + f(b)).toUpperCase();
+    }
+
+    // Single mixing function used by BOTH calcManual() and calcRecipe()
+    function mixRGB(list) {
+      let total = 0, R = 0, G = 0, B = 0;
+      for (let i = 0; i < list.length; i++) {
+        const ml = list[i].ml;
+        if (ml <= 0) continue;
+        total += ml;
+        R += list[i].rgb[0] * ml;
+        G += list[i].rgb[1] * ml;
+        B += list[i].rgb[2] * ml;
+      }
+      if (total <= 0) return [0, 0, 0];
+      return [R / total, G / total, B / total];
+    }
+
+    // Choose dark or light text for high contrast
+    function getContrastColor(hex) {
+      const [r, g, b] = toRgb(hex);
+      const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+      return yiq >= 150 ? '#0f172a' : '#ffffff';
+    }
+
+    function getRandomHex() {
+      return '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0').toUpperCase();
+    }
+
+    // --- Tool 1: Manual Mix ---
+    function renderManualList() {
+      const listEl = document.getElementById('colorList');
+      listEl.innerHTML = colors.map((c, i) => `
+        <div class="bg-slate-900/70 border border-white/5 p-2 rounded-2xl flex items-center gap-1.5 w-full">
+          <input type="color" value="${c.hex}"
+            class="w-9 h-10 rounded-lg shrink-0 bg-transparent"
+            oninput="updateColorHex(${i}, this.value)">
+          <input type="text" value="${c.hex}" maxlength="7"
+            class="w-[74px] shrink-0 h-10 rounded-lg bg-slate-800/90 border border-white/10 px-1 text-center font-bold text-xs uppercase text-white outline-none focus:border-purple-400"
+            onchange="updateColorHex(${i}, this.value)">
+          <div class="flex items-center flex-1 min-w-0 bg-slate-800/90 rounded-lg p-0.5 gap-0.5 border border-white/10">
+            <button onmousedown="startHold(${i}, -10, -5)" onmouseup="stopHold()" onmouseleave="stopHold()" ontouchstart="startHold(${i}, -10, -5, event)" ontouchend="stopHold()" ontouchcancel="stopHold()"
+              class="w-7 h-9 rounded-md bg-purple-600/25 hover:bg-purple-600/40 text-purple-200 font-bold text-base flex items-center justify-center active:scale-95 transition shrink-0 select-none">−</button>
+            <input type="number" id="qtyInput-${i}" value="${c.qty}" min="0" placeholder="Qty"
+              class="w-full min-w-0 h-9 bg-transparent text-center font-extrabold text-sm text-white outline-none"
+              oninput="colors[${i}].qty = Math.max(0, Number(this.value) || 0); calcManual();">
+            <button onmousedown="startHold(${i}, 10, 5)" onmouseup="stopHold()" onmouseleave="stopHold()" ontouchstart="startHold(${i}, 10, 5, event)" ontouchend="stopHold()" ontouchcancel="stopHold()"
+              class="w-7 h-9 rounded-md bg-purple-600/25 hover:bg-purple-600/40 text-purple-200 font-bold text-base flex items-center justify-center active:scale-95 transition shrink-0 select-none">+</button>
+          </div>
+          <select onchange="colors[${i}].unit = this.value; calcManual();"
+            class="w-12 h-10 shrink-0 rounded-lg bg-slate-800/90 border border-white/10 text-[11px] font-bold text-center text-white outline-none cursor-pointer">
+            <option value="ml" ${c.unit === 'ml' ? 'selected' : ''}>ML</option>
+            <option value="ltr" ${c.unit === 'ltr' ? 'selected' : ''}>LTR</option>
+          </select>
+          <button onclick="deleteColor(${i})" title="Remove"
+            class="w-8 h-10 shrink-0 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 flex items-center justify-center active:scale-95 transition">
+            ${SVG_TRASH}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function updateColorHex(i, val) {
+      let v = val.trim();
+      if (!v.startsWith('#')) v = '#' + v;
+      v = v.toUpperCase();
+      if (/^#[0-9A-F]{6}$/.test(v)) {
+        colors[i].hex = v;
+        renderManualList();
+        calcManual();
+      }
+    }
+
+    function changeQty(i, delta) {
+      colors[i].qty = Math.max(0, (colors[i].qty || 0) + delta);
+      const inputEl = document.getElementById(`qtyInput-${i}`);
+      if (inputEl) inputEl.value = colors[i].qty;
+      calcManual();
+    }
+
+    // Long press support for + / - buttons (mouse & touch)
+    let holdTimeout = null;
+    let holdInterval = null;
+
+    function startHold(i, tapDelta, holdDelta, e) {
+      if (e) e.preventDefault();
+      stopHold();
+      changeQty(i, tapDelta);
+      holdTimeout = setTimeout(() => {
+        holdInterval = setInterval(() => {
+          changeQty(i, holdDelta);
+        }, 75);
+      }, 300);
+    }
+
+    function stopHold() {
+      clearTimeout(holdTimeout);
+      clearInterval(holdInterval);
+      holdTimeout = null;
+      holdInterval = null;
+    }
+
+    function addColor() {
+      colors.push({ hex: '#0000FF', qty: 100, unit: 'ml' });
+      renderManualList();
+      calcManual();
+    }
+
+    function addRandomColor() {
+      colors.push({ hex: getRandomHex(), qty: 100, unit: 'ml' });
+      renderManualList();
+      calcManual();
+      showToast('Added random colour!');
+    }
+
+    function deleteColor(i) {
+      if (colors.length <= 1) {
+        return showToast('Kam se kam 1 colour chahiye', true);
+      }
+      colors.splice(i, 1);
+      renderManualList();
+      calcManual();
+    }
+
+    function resetManual() {
+      colors = [
+        { hex: '#FF0000', qty: 100, unit: 'ml' },
+        { hex: '#FFFFFF', qty: 100, unit: 'ml' }
+      ];
+      renderManualList();
+      calcManual();
+      showToast('Reset to default');
+    }
+
+    function calcManual() {
+      let totalMl = 0;
+      const mixList = [];
+
+      colors.forEach(c => {
+        const ml = c.unit === 'ltr' ? c.qty * 1000 : c.qty;
+        if (ml <= 0) return;
+        totalMl += ml;
+        mixList.push({ rgb: toRgb(c.hex), ml });
+      });
+
+      const [rawR, rawG, rawB] = mixRGB(mixList);
+      const finalR = Math.round(rawR);
+      const finalG = Math.round(rawG);
+      const finalB = Math.round(rawB);
+      currentManualHex = toHex(finalR, finalG, finalB);
+
+      const card = document.getElementById('manualResultCard');
+      card.style.backgroundColor = currentManualHex;
+      card.style.color = getContrastColor(currentManualHex);
+
+      document.getElementById('manualHexText').textContent = currentManualHex;
+      document.getElementById('manualRgbText').textContent = `RGB(${finalR}, ${finalG}, ${finalB})`;
+      document.getElementById('manualTotalText').textContent = totalMl >= 1000
+        ? `${(totalMl / 1000).toFixed(2)} LTR`
+        : `${totalMl.toFixed(0)} ML`;
+      document.getElementById('manualCountLabel').textContent = `${colors.length} Colour${colors.length > 1 ? 's' : ''}`;
+
+      // Ratio Bar & Breakdown
+      const bar = document.getElementById('manualRatioBar');
+      const out = document.getElementById('manualOut');
+      let barHtml = '';
+      let outHtml = '';
+
+      colors.forEach(c => {
+        const ml = c.unit === 'ltr' ? c.qty * 1000 : c.qty;
+        const pct = totalMl > 0 ? (ml / totalMl) * 100 : 0;
+        barHtml += `<div style="width:${pct}%; background-color:${c.hex}" title="${c.hex} (${pct.toFixed(1)}%)"></div>`;
+        outHtml += `
+          <div class="flex items-center justify-between bg-slate-900/60 border border-white/5 px-3 py-2.5 rounded-xl text-sm">
+            <div class="flex items-center gap-2.5">
+              <span class="w-4 h-4 rounded-full border border-white/25 shrink-0" style="background-color:${c.hex}"></span>
+              <span class="font-bold text-slate-200">${c.hex}</span>
+              <span class="text-xs font-semibold text-purple-300 bg-purple-500/15 px-2 py-0.5 rounded-full">${pct.toFixed(1)}%</span>
+            </div>
+            <span class="font-bold text-emerald-400">${c.qty} ${c.unit.toUpperCase()}</span>
+          </div>
+        `;
+      });
+
+      bar.innerHTML = barHtml;
+      out.innerHTML = outHtml;
+    }
+
+        function copyManualSummary() {
+      let totalMl = 0;
+      colors.forEach(c => { totalMl += c.unit === 'ltr' ? c.qty * 1000 : c.qty; });
+      let parts = colors.map(c => {
+        const ml = c.unit === 'ltr' ? c.qty * 1000 : c.qty;
+        const pct = totalMl > 0 ? (ml / totalMl) * 100 : 0;
+                                                const showQty = ml >= 1000 ? `${(ml/1000).toFixed(3)} LTR` : `${ml.toFixed(0)} ML`;
+                return `(${c.hex}: ${showQty})`;
+      });
+            const totalShow = totalMl >= 1000 ? `${(totalMl / 1000).toFixed(3)} LTR` : `${totalMl.toFixed(0)} ML`;
+            const text = `${parts.join(' + ')} = ${currentManualHex}, ${totalShow}`;
+      copyText(text, 'Summary copied!');
+    }
+      
+    // --- Tool 2: Recipe Generator ---
+    function onTargetPickerChange(val) {
+      document.getElementById('targetHex').value = val.toUpperCase();
+      calcRecipe();
+    }
+
+    function onTargetHexInput(val) {
+      let v = val.trim();
+      if (!v.startsWith('#')) v = '#' + v;
+      v = v.toUpperCase();
+      if (/^#[0-9A-F]{6}$/.test(v)) {
+        document.getElementById('targetPicker').value = v;
+        calcRecipe();
+      }
+    }
+
+    function setTargetPreset(hex) {
+      document.getElementById('targetHex').value = hex;
+      document.getElementById('targetPicker').value = hex;
+      calcRecipe();
+    }
+
+    function randomTargetColor() {
+      setTargetPreset(getRandomHex());
+    }
+
+    function calcRecipe() {
+      let hex = document.getElementById('targetHex').value.trim();
+      if (!hex.startsWith('#')) hex = '#' + hex;
+      hex = hex.toUpperCase();
+      if (!/^#[0-9A-F]{6}$/.test(hex)) return;
+
+      currentRecipeHex = hex;
+      document.getElementById('targetPicker').value = hex;
+
+      const qty = Math.max(1, Number(document.getElementById('targetQty').value) || 500);
+      const unit = document.getElementById('targetUnit').value;
+      const totalMl = unit === 'ltr' ? qty * 1000 : qty;
+
+      const [R, G, B] = toRgb(hex);
+
+      // Pure base paints ONLY
+      const basePaints = [
+        { name: 'White', color: '#FFFFFF', rgb: [255, 255, 255] },
+        { name: 'Black', color: '#000000', rgb: [0, 0, 0] },
+        { name: 'Red', color: '#FF0000', rgb: [255, 0, 0] },
+        { name: 'Green', color: '#00FF00', rgb: [0, 255, 0] },
+        { name: 'Blue', color: '#0000FF', rgb: [0, 0, 255] },
+        { name: 'Yellow', color: '#FFFF00', rgb: [255, 255, 0] }
+      ];
+
+      function colorDist(c1, c2) {
+        return Math.sqrt(
+          Math.pow(c1[0] - c2[0], 2) +
+          Math.pow(c1[1] - c2[1], 2) +
+          Math.pow(c1[2] - c2[2], 2)
+        );
+      }
+
+      // Solve exact 2-paint weights for mixRGB()
+      function solve2Paints(p1, p2, target) {
+        const v = [p2[0] - p1[0], p2[1] - p1[1], p2[2] - p1[2]];
+        const vLenSq = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+        if (vLenSq === 0) return { w: [1, 0], err: colorDist(target, p1) };
+        let t = ((target[0] - p1[0]) * v[0] + (target[1] - p1[1]) * v[1] + (target[2] - p1[2]) * v[2]) / vLenSq;
+        t = Math.max(0, Math.min(1, t));
+        const mix = mixRGB([{ rgb: p1, ml: 1 - t }, { rgb: p2, ml: t }]);
+        return { w: [1 - t, t], err: colorDist(target, mix) };
+      }
+
+      // Solve exact 3-paint weights (convex simplex projection) for mixRGB()
+      function solve3Paints(p1, p2, p3, target) {
+        const a = [p1[0] - p3[0], p1[1] - p3[1], p1[2] - p3[2]];
+        const b = [p2[0] - p3[0], p2[1] - p3[1], p2[2] - p3[2]];
+        const d = [target[0] - p3[0], target[1] - p3[1], target[2] - p3[2]];
+        const a11 = a[0] * a[0] + a[1] * a[1] + a[2] * a[2];
+        const a12 = a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        const a22 = b[0] * b[0] + b[1] * b[1] + b[2] * b[2];
+        const b1 = a[0] * d[0] + a[1] * d[1] + a[2] * d[2];
+        const b2 = b[0] * d[0] + b[1] * d[1] + b[2] * d[2];
+        const det = a11 * a22 - a12 * a12;
+        if (Math.abs(det) > 1e-6) {
+          const w1 = (b1 * a22 - b2 * a12) / det;
+          const w2 = (a11 * b2 - a12 * b1) / det;
+          const w3 = 1 - w1 - w2;
+          if (w1 >= 0 && w2 >= 0 && w3 >= 0) {
+            const mix = mixRGB([{ rgb: p1, ml: w1 }, { rgb: p2, ml: w2 }, { rgb: p3, ml: w3 }]);
+            return { w: [w1, w2, w3], err: colorDist(target, mix) };
+          }
+        }
+        // Check simplex edges if unconstrained solution falls outside
+        const e12 = solve2Paints(p1, p2, target);
+        const e13 = solve2Paints(p1, p3, target);
+        const e23 = solve2Paints(p2, p3, target);
+        let best = { w: [e12.w[0], e12.w[1], 0], err: e12.err };
+        if (e13.err < best.err) best = { w: [e13.w[0], 0, e13.w[1]], err: e13.err };
+        if (e23.err < best.err) best = { w: [0, e23.w[0], e23.w[1]], err: e23.err };
+        return best;
+      }
+
+      const targetRgb = [R, G, B];
+      let bestList = null;
+
+      // Step 1: Try 1 paint (distance <= 10)
+      for (const p of basePaints) {
+        if (colorDist(targetRgb, p.rgb) <= 10) {
+          bestList = [{ name: p.name, color: p.color, rgb: p.rgb, ml: totalMl }];
+          break;
+        }
+      }
+
+      // Step 2: Try ALL 2-paint combos (error <= 22)
+      const isGreyTarget = (Math.max(R, G, B) - Math.min(R, G, B)) <= 12;
+      if (!bestList) {
+        let best2Error = Infinity;
+        let best2Mix = null;
+        for (let i = 0; i < basePaints.length; i++) {
+          for (let j = i + 1; j < basePaints.length; j++) {
+            const p1 = basePaints[i];
+            const p2 = basePaints[j];
+            if (!isGreyTarget && ((p1.color === '#FFFFFF' && p2.color === '#000000') || (p1.color === '#000000' && p2.color === '#FFFFFF'))) {
+              continue;
+            }
+            const res = solve2Paints(p1.rgb, p2.rgb, targetRgb);
+            const mix2 = mixRGB([{ rgb: p1.rgb, ml: res.w[0] }, { rgb: p2.rgb, ml: res.w[1] }]);
+            const isGreyMix2 = (Math.max(mix2[0], mix2[1], mix2[2]) - Math.min(mix2[0], mix2[1], mix2[2])) <= 12;
+            if (!isGreyTarget && isGreyMix2) {
+              continue;
+            }
+            if (res.err < best2Error) {
+              best2Error = res.err;
+              best2Mix = [
+                { name: p1.name, color: p1.color, rgb: p1.rgb, ml: totalMl * res.w[0] },
+                { name: p2.name, color: p2.color, rgb: p2.rgb, ml: totalMl * res.w[1] }
+              ];
+            }
+          }
+        }
+        if (best2Error <= 22) {
+          bestList = best2Mix;
+        }
+      }
+
+      // Step 3: Try ALL 3-paint combos (error <= 16)
+      let best3Mix = null;
+      if (!bestList) {
+        let best3Error = Infinity;
+        for (let i = 0; i < basePaints.length; i++) {
+          for (let j = i + 1; j < basePaints.length; j++) {
+            for (let k = j + 1; k < basePaints.length; k++) {
+              const p1 = basePaints[i];
+              const p2 = basePaints[j];
+              const p3 = basePaints[k];
+              const res = solve3Paints(p1.rgb, p2.rgb, p3.rgb, targetRgb);
+              const mix3 = mixRGB([{ rgb: p1.rgb, ml: res.w[0] }, { rgb: p2.rgb, ml: res.w[1] }, { rgb: p3.rgb, ml: res.w[2] }]);
+              const isGreyMix3 = (Math.max(mix3[0], mix3[1], mix3[2]) - Math.min(mix3[0], mix3[1], mix3[2])) <= 12;
+              if (!isGreyTarget && isGreyMix3) {
+                continue;
+              }
+              if (res.err < best3Error) {
+                best3Error = res.err;
+                best3Mix = [
+                  { name: p1.name, color: p1.color, rgb: p1.rgb, ml: totalMl * res.w[0] },
+                  { name: p2.name, color: p2.color, rgb: p2.rgb, ml: totalMl * res.w[1] },
+                  { name: p3.name, color: p3.color, rgb: p3.rgb, ml: totalMl * res.w[2] }
+                ];
+              }
+            }
+          }
+        }
+        if (best3Error <= 16) {
+          bestList = best3Mix;
+        }
+      }
+
+      // Step 4: Fallback to best 3-paint result from Step 3 (never use min/max formula)
+      if (!bestList) {
+        bestList = best3Mix;
+      }
+
+            // --- EXACT 100% MODE : pehle 4, na bane to 5 ---
+      if(exactMode && !(bestList && bestList.length === 1)){
+        function tryExact(n){
+          let best = null, bestErr = Infinity;
+          function combos(arr, n){
+            if(n===0) return [[]];
+            if(arr.length===0) return [];
+            const [f,...rest] = arr;
+            return [...combos(rest,n-1).map(c=>[f,...c]), ...combos(rest,n)];
+          }
+          for(const combo of combos(basePaints, n)){
+            let w = combo.map(()=>1/n);
+            for(let iter=0; iter<500; iter++){
+              const mix = mixRGB(combo.map((p,i)=>({rgb:p.rgb, ml:w[i]})));
+              const err = colorDist(targetRgb, mix);
+              if(err < bestErr){ bestErr = err; best = combo.map((p,i)=>({name:p.name,color:p.color,rgb:p.rgb,ml:totalMl*w[i]})); }
+              if(err < 0.5) break;
+              const a = Math.floor(Math.random()*n), b = Math.floor(Math.random()*n);
+              if(a===b) continue;
+              const step = 0.01;
+              if(w[a] < step) continue;
+              const nw = [...w]; nw[a]-=step; nw[b]+=step;
+              const mix2 = mixRGB(combo.map((p,i)=>({rgb:p.rgb, ml:nw[i]})));
+              if(colorDist(targetRgb,mix2) < err) w = nw;
+            }
+            if(bestErr < 0.5) break;
+          }
+          return {list:best, err:bestErr};
+        }
+        let r4 = tryExact(4);
+        if(r4.err < 1){ bestList = r4.list; }
+        else { let r5 = tryExact(5); bestList = (r5.err < r4.err) ? r5.list : r4.list; }
+      }
+      // Cost Rule: Delete any paint with ml < 1% of totalMl and re-normalize to totalMl
+            const minThreshold = exactMode ? 0 : totalMl * 0.01;
+      bestList = bestList.filter(v => v.ml >= minThreshold);
+      const keptSum = bestList.reduce((acc, v) => acc + v.ml, 0);
+      if (keptSum > 0) {
+        bestList = bestList.map(v => ({
+          name: v.name,
+          color: v.color,
+          rgb: v.rgb,
+          ml: (v.ml / keptSum) * totalMl
+        }));
+      }
+
+      // FIX: Round ke baad Exact match karo
+      bestList = bestList.map(v => ({ ...v, ml: Math.round(v.ml) }));
+      let sumMl = bestList.reduce((a, v) => a + v.ml, 0);
+      let diffMl = Math.round(totalMl - sumMl);
+      if (diffMl !== 0 && bestList.length > 0) {
+        let big = bestList.reduce((a, b) => a.ml >= b.ml ? a : b);
+        big.ml += diffMl;
+      }
+      // Agar abhi bhi 1 ka farak hai to 1-2 ML idhar-udhar karke Exact karo
+      for (let fix = 0; fix < 20; fix++) {
+        const mix = mixRGB(bestList.map(v => ({ rgb: v.rgb, ml: v.ml })));
+        const mr = Math.round(mix[0]), mg = Math.round(mix[1]), mb = Math.round(mix[2]);
+        if (mr === R && mg === G && mb === B) break;
+        // Jo channel kam hai, usko badhane wala paint dhoondho
+        let needR = R - mr, needG = G - mg, needB = B - mb;
+        let donor = bestList.find(v => v.rgb[0] === 0 && v.rgb[1] === 0 && v.rgb[2] === 0) || bestList[0];
+        let giver = bestList[0];
+        let bestScore = -9999;
+        for (const p of bestList) {
+          let score = p.rgb[0] * needR + p.rgb[1] * needG + p.rgb[2] * needB;
+          if (score > bestScore) { bestScore = score; giver = p; }
+        }
+        if (donor === giver || donor.ml <= 1 || bestScore <= 0) break;
+        donor.ml -= 1;
+        giver.ml += 1;
+      }
+      // Update Hero Card
+      const card = document.getElementById('recipeResultCard');
+      card.style.backgroundColor = hex;
+      card.style.color = getContrastColor(hex);
+
+      document.getElementById('recipeHexText').textContent = hex;
+      document.getElementById('recipeRgbText').textContent = `RGB(${R}, ${G}, ${B})`;
+      document.getElementById('recipeTotalText').textContent = `${qty} ${unit.toUpperCase()}`;
+
+                  lastRecipeList = bestList.sort((a, b) => b.ml - a.ml);
+      // Next ke liye REAL alternatives - saare 2 aur 3-paint combo me se top 5 alag-alag
+      let allAlts = [];
+      // 2-paint wale
+      for(let i=0;i<basePaints.length;i++) for(let j=i+1;j<basePaints.length;j++){
+        const r = solve2Paints(basePaints[i].rgb, basePaints[j].rgb, targetRgb);
+        if(r.err < 30) allAlts.push({err:r.err, list:[
+          {name:basePaints[i].name,color:basePaints[i].color,rgb:basePaints[i].rgb,ml:totalMl*r.w[0]},
+          {name:basePaints[j].name,color:basePaints[j].color,rgb:basePaints[j].rgb,ml:totalMl*r.w[1]}]});
+      }
+      // 3-paint wale
+      for(let i=0;i<basePaints.length;i++) for(let j=i+1;j<basePaints.length;j++) for(let k=j+1;k<basePaints.length;k++){
+        const r = solve3Paints(basePaints[i].rgb, basePaints[j].rgb, basePaints[k].rgb, targetRgb);
+        if(r.err < 30) allAlts.push({err:r.err, list:[
+          {name:basePaints[i].name,color:basePaints[i].color,rgb:basePaints[i].rgb,ml:totalMl*r.w[0]},
+          {name:basePaints[j].name,color:basePaints[j].color,rgb:basePaints[j].rgb,ml:totalMl*r.w[1]},
+          {name:basePaints[k].name,color:basePaints[k].color,rgb:basePaints[k].rgb,ml:totalMl*r.w[2]}]});
+      }
+      allAlts.sort((a,b)=>a.err-b.err);
+      recipeAlternatives = [lastRecipeList];
+      for(const a of allAlts){
+        const key = a.list.map(v=>v.name).sort().join('+');
+        const exists = recipeAlternatives.some(old => old.map(v=>v.name).sort().join('+') === key);
+        if(!exists && a.list.every(v=>v.ml >= totalMl*0.01)) recipeAlternatives.push(a.list.sort((x,y)=>y.ml-x.ml));
+        if(recipeAlternatives.length >= 5) break;
+      }
+      // Exact ON hai to uska 4/5 wala bhi last me add karo
+      if(exactMode && bestList.length >= 4){
+        const key = bestList.map(v=>v.name).sort().join('+');
+        const exists = recipeAlternatives.some(old => old.map(v=>v.name).sort().join('+') === key);
+        if(!exists) recipeAlternatives.push(bestList);
+      }
+      recipeIndex = 0;
+      document.getElementById('recipePageLabel').textContent = '1 / ' + recipeAlternatives.length;
+
+      const out = document.getElementById('recipeOut');
+      out.innerHTML = lastRecipeList.map(v => {
+        const pct = (v.ml / totalMl) * 100;
+        const showQty = v.ml >= 1000 ? `${(v.ml / 1000).toFixed(3)} LTR` : `${v.ml.toFixed(0)} ML`;
+        return `
+          <div class="bg-slate-900/60 border border-white/5 p-3 rounded-2xl space-y-2">
+            <div class="flex items-center justify-between text-sm gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-4 h-4 rounded-full border border-white/25 shrink-0" style="background-color:${v.color}"></span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-bold text-slate-200">${v.name}</span>
+                    <button onclick="copyHex('${v.color}')" title="Copy ${v.color}"
+                      class="text-[11px] font-mono font-bold text-slate-300 bg-white/10 hover:bg-white/20 px-1.5 py-0.5 rounded-md active:scale-95 transition">
+                      ${v.color}
+                    </button>
+                  </div>
+                </div>
+                <span class="text-xs font-semibold text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded-full shrink-0">${pct.toFixed(1)}%</span>
+              </div>
+              <span class="font-extrabold text-emerald-400 shrink-0">${showQty}</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <div class="h-full rounded-full" style="width:${pct}%; background-color:${v.color}"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+      function copyRecipeSummary() {
+      const qty = Math.max(1, Number(document.getElementById('targetQty').value) || 500);
+      const unit = document.getElementById('targetUnit').value;
+      const totalMl = unit === 'ltr' ? qty * 1000 : qty;
+      let parts = lastRecipeList.map(v => {
+        const pct = (v.ml / totalMl) * 100;
+        const showQty = v.ml >= 1000 ? `${(v.ml / 1000).toFixed(3)} LTR` : `${v.ml.toFixed(0)} ML`;
+                return `(${v.color}: ${showQty})`;
+      });
+            const totalShow = totalMl >= 1000 ? `${(totalMl / 1000).toFixed(3)} LTR` : `${totalMl.toFixed(0)} ML`;
+      const textToCopy = `${currentRecipeHex} :- ${parts.join(' + ')} = ${currentRecipeHex}, ${totalShow}`;
+      if (!textToCopy) return;
+      const textarea = document.createElement('textarea');
+      textarea.value = textToCopy;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Recipe copied to clipboard!');
+      } catch (err) {
+        showToast('Failed to copy', true);
+      }
+      document.body.removeChild(textarea);
+    }
+        function loadPastedRecipe(inputId, mode){
+      const txt = document.getElementById(inputId).value.trim();
+      if(!txt) return showToast('Pehle recipe paste karo', true);
+      let parts = [];
+      const re = /\(?\s*#([0-9A-Fa-f]{6})\s*:\s*([\d.]+)\s*(ML|LTR)/g;
+      let m;
+      while((m = re.exec(txt)) !== null){
+        let ml = parseFloat(m[2]);
+        if(m[3].toUpperCase() === 'LTR') ml = ml * 1000;
+        parts.push({ hex: '#' + m[1].toUpperCase(), ml: ml });
+      }
+      if(parts.length === 0) return showToast('Recipe samajh nahi aaya', true);
+      let totalMl = parts.reduce((a,v)=>a+v.ml, 0);
+      let finalHex = null;
+      const totalMatch = txt.match(/=\s*#([0-9A-Fa-f]{6})\s*,\s*([\d.]+)\s*(ML|LTR)/i);
+      if(totalMatch){
+        finalHex = '#' + totalMatch[1].toUpperCase();
+        totalMl = parseFloat(totalMatch[2]);
+        if(totalMatch[3].toUpperCase() === 'LTR') totalMl = totalMl * 1000;
+      }
+      let targetHex = finalHex;
+      const targetMatch = txt.match(/^#([0-9A-Fa-f]{6})\s*:-/);
+      if(targetMatch) targetHex = '#' + targetMatch[1].toUpperCase();
+      if(!targetHex){
+        const mix = mixRGB(parts.map(p=>({rgb: toRgb(p.hex), ml: p.ml})));
+        targetHex = toHex(mix[0], mix[1], mix[2]);
+      }
+      if(mode === 'manual'){
+                colors = parts.map(p=> p.ml >= 1000 ? { hex: p.hex, qty: +(p.ml/1000).toFixed(3), unit: 'ltr' } : { hex: p.hex, qty: Math.round(p.ml), unit: 'ml' });
+        renderManualList();
+        calcManual();
+        switchTab('manual');
+        showToast('Manual me load ho gaya!');
+      } else {
+        document.getElementById('targetHex').value = targetHex;
+        document.getElementById('targetPicker').value = targetHex;
+                if(totalMl >= 1000){ document.getElementById('targetQty').value = (totalMl/1000).toFixed(3); document.getElementById('targetUnit').value = 'ltr'; }
+        else { document.getElementById('targetQty').value = totalMl; document.getElementById('targetUnit').value = 'ml'; }
+        const list = parts.map(p=>({ name: p.hex, color: p.hex, rgb: toRgb(p.hex), ml: p.ml }));
+        const sum = list.reduce((a,v)=>a+v.ml,0);
+        const fixed = list.map(v=>({ name: v.name, color: v.color, rgb: v.rgb, ml: (v.ml/sum)*totalMl }));
+        lastRecipeList = fixed.sort((a,b)=>b.ml-a.ml);
+        recipeAlternatives = [lastRecipeList];
+        recipeIndex = 0;
+        currentRecipeHex = targetHex;
+        document.getElementById('recipeResultCard').style.backgroundColor = targetHex;
+        document.getElementById('recipeResultCard').style.color = getContrastColor(targetHex);
+        const [R,G,B] = toRgb(targetHex);
+        document.getElementById('recipeHexText').textContent = targetHex;
+        document.getElementById('recipeRgbText').textContent = `RGB(${R}, ${G}, ${B})`;
+        document.getElementById('recipeTotalText').textContent = `${totalMl} ML`;
+        renderRecipeList();
+        switchTab('recipe');
+        showToast('Recipe me load ho gaya!');
+      }
+    }
+    // --- Initial Render ---
+    renderManualList();
+    calcManual();
+    calcRecipe();
+  </script>
+</body>
+</html>
